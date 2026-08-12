@@ -3,6 +3,7 @@ import { useStore, type MacroCard } from '../../store/useStore';
 import { motion } from 'framer-motion';
 import { containerVariants, itemVariants } from '../../utils/animations';
 import { useState, useRef, useEffect, useMemo, memo } from 'react';
+import { MacroPlayground } from '../home/MacroPlayground';
 
 interface FolderTabProps {
   label: string;
@@ -166,6 +167,9 @@ export const HomeView = () => {
             />
           </div>
         </div>
+
+        {/* Live Macro Expansion Sandbox / Playground */}
+        <MacroPlayground />
 
         {/* Folder Filter Tabs (If folders exist) */}
         {folders.length > 0 && (
