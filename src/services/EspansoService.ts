@@ -34,8 +34,9 @@ export const EspansoService = {
     return res === true;
   },
 
-  async install() {
-    return await safeInvoke<void>('install_espanso');
+  async install(): Promise<string> {
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke<string>('install_espanso');
   },
 
   parseYaml(content: string): MacroCard[] {

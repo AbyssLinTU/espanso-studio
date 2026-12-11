@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, Download, X } from 'lucide-react';
 import { EspansoService } from '../../services/EspansoService';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 interface InstallModalProps {
   isOpen: boolean;
@@ -14,12 +15,11 @@ export const InstallModal = ({ isOpen, onClose }: InstallModalProps) => {
   const handleInstall = async () => {
     setIsInstalling(true);
     try {
-      await EspansoService.install();
+      const message = await EspansoService.install();
+      toast.success(message, { duration: 8000 });
     } catch (e) {
-      console.error(e);
+      toast.error(`Installation failed: ${String(e)}`, { duration: 10000 });
     } finally {
-      // We don't necessarily close because the installer runs in parallel
-      // but we update the UI
       setIsInstalling(false);
     }
   };
@@ -60,7 +60,7 @@ export const InstallModal = ({ isOpen, onClose }: InstallModalProps) => {
               <div className="flex flex-col gap-2">
                 <h2 className="text-xl font-bold text-[#F4F4F5]">Espanso Not Found</h2>
                 <p className="text-[14px] text-[#A1A1AA] leading-relaxed">
-                  Espanso engine is required for this application to work. We can install it for you right now using the bundled installer.
+                  Espanso engine is required for this application to work. We can install it for you right now: the bundled installer on Windows, Homebrew on macOS, or the official AppImage on Linux.
                 </p>
               </div>
 
