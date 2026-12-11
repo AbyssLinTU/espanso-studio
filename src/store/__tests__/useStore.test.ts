@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useStore, type MacroCard } from '../useStore';
+import { useStore } from '../useStore';
+import type { MacroCard } from '../../types';
 
 describe('useStore - Zustand State Management', () => {
   beforeEach(() => {

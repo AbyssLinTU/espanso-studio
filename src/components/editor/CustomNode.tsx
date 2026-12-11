@@ -2,21 +2,7 @@ import type { ElementType } from 'react';
 import { Handle, Position } from '@xyflow/react';
 import { Type, Calendar, Terminal, FormInput, Clipboard, Shuffle, Hash, Link2 } from 'lucide-react';
 import { motion } from 'framer-motion';
-
-export interface CustomNodeData {
-  nodeType: string;
-  label?: string;
-  varName?: string;
-  text?: string;
-  format?: string;
-  cmd?: string;
-  layout?: string;
-  title?: string;
-  choices?: string;
-  path?: string;
-  echo?: string;
-  [key: string]: unknown;
-}
+import type { CustomNodeData } from '../../types';
 
 const TYPE_CONFIG: Record<string, { icon: ElementType; color: string; label: string }> = {
   trigger: { icon: Type, color: '#10B981', label: 'Trigger' }, // Emerald

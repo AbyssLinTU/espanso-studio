@@ -1,9 +1,5 @@
 import { useState, useEffect } from 'react';
-
-export interface WindowSize {
-  width: number;
-  height: number;
-}
+import type { WindowSize } from '../types';
 
 export const useWindowSize = (): WindowSize => {
   const [windowSize, setWindowSize] = useState<WindowSize>({

@@ -1,5 +1,6 @@
 import { Search, Pencil, Trash2, Hash, Folder, FolderOpen } from 'lucide-react';
-import { useStore, type MacroCard } from '../../store/useStore';
+import { useStore } from '../../store/useStore';
+import type { MacroCard } from '../../types';
 import { motion } from 'framer-motion';
 import { containerVariants, itemVariants } from '../../utils/animations';
 import { useState, useRef, useEffect, useMemo, memo } from 'react';
