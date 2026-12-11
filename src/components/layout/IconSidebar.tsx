@@ -46,9 +46,7 @@ export const IconSidebar = () => {
     >
       {/* Logo */}
       <div className={`pt-6 pb-8 flex ${isExpanded ? 'px-6 items-center gap-3' : 'justify-center'}`}>
-        <div className="w-10 h-10 shrink-0 rounded-xl bg-[#6366F1]/10 flex items-center justify-center text-[#818CF8] text-[15px] font-extrabold tracking-tight">
-          ES
-        </div>
+        <img src="/icon.png" alt="Espanso Studio" className="w-10 h-10 shrink-0 rounded-xl" draggable={false} />
         <AnimatePresence>
           {isExpanded && (
             <motion.span 
