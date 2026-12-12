@@ -208,7 +208,7 @@ export const createFlowSlice: StateCreator<AppState, [], [], FlowSlice> = (set, 
       if (!edge) break;
 
       const nextNode = nodes.find(n => n.id === edge.target);
-      if (!nextNode) break;
+      if (!nextNode || visited.has(nextNode.id)) break;
 
       const nType = nextNode.data.nodeType;
       const nData = nextNode.data;
