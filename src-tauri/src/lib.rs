@@ -1,4 +1,11 @@
+mod assistant;
+mod chunker;
+mod connection;
+mod embeddings;
+mod index;
 mod installer;
+mod prompt;
+mod settings;
 
 use std::fs;
 use std::path::PathBuf;
@@ -180,6 +187,8 @@ pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_shell::init())
     .plugin(tauri_plugin_fs::init())
+    .manage(assistant::AssistantState::default())
+    .manage(index::IndexLock::default())
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -197,7 +206,17 @@ pub fn run() {
         save_file,
         restart_espanso,
         check_espanso_installed,
-        install_espanso
+        install_espanso,
+        settings::get_settings,
+        settings::save_settings,
+        settings::set_api_key,
+        settings::clear_api_key,
+        connection::test_connection,
+        index::index_status,
+        index::rebuild_index,
+        index::clear_index,
+        assistant::assistant_ask,
+        assistant::assistant_cancel
     ])
     .run(tauri::generate_context!())
     .expect("error while running tauri application");

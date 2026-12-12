@@ -68,4 +68,21 @@ export const createEditorSlice: StateCreator<AppState, [], [], EditorSlice> = (s
     }
   },
   setParserError: (e) => set({ parserError: e }),
+  applyProposal: (proposal) => {
+    set({
+      originalTriggerText: null,
+      triggerText: proposal.trigger,
+      replaceText: proposal.replace,
+      triggerOptions: { ...proposal.triggerOptions },
+      variables: proposal.variables.map((v, i) => ({
+        id: `${v.name}-${i}`,
+        name: v.name,
+        type: v.type,
+        params: { ...v.params },
+      })),
+      parserError: null,
+      editorMode: 'quick',
+      currentView: 'editor',
+    });
+  },
 });

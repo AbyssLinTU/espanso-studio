@@ -25,3 +25,10 @@ tauri = { version = "2.10.3", features = [] }
 tauri-plugin-log = "2"
 tauri-plugin-shell = "2"
 tauri-plugin-fs = "2"
+rusqlite = { version = "0.40.2", features = ["bundled"] }
+sqlite-vec = "0.1.9"
+futures-util = "0.3.34"
+keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "vendored", "crypto-rust"] }
+sha2 = "0.10.9"
+tokio = { version = "1", features = ["sync", "time"] }
+reqwest = { version = "0.13.3", default-features = false, features = ["json", "stream", "rustls"] }

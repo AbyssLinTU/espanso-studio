@@ -6,8 +6,9 @@ import type {
   EdgeChange,
 } from '@xyflow/react';
 import type { MacroCard, TriggerOptions, Variable } from './macro';
+import type { MacroProposal } from './assistant';
 
-export type CurrentView = 'home' | 'editor' | 'help';
+export type CurrentView = 'home' | 'editor' | 'help' | 'assistant' | 'settings';
 export type EditorMode = 'quick' | 'blueprint';
 
 export interface NavigationSlice {
@@ -56,6 +57,7 @@ export interface EditorSlice {
   removeVariable: (id: string) => void;
   reconcileVariables: () => void;
   setParserError: (e: string | null) => void;
+  applyProposal: (proposal: MacroProposal) => void;
 }
 
 export interface FlowSlice {

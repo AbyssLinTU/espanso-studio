@@ -1,0 +1,26 @@
+# Glossary
+
+- Match: one Espanso expansion rule with a trigger and a replacement. Appears in the app as a macro card.
+- Macro: the app's name for a match, modeled by `MacroCard`.
+- Trigger: the text you type to start an expansion, for example `:date`.
+- Replace: the text that replaces the trigger. May contain `{{name}}` placeholders.
+- Variable (vars): a named value computed at expansion time by an extension of a given type, referenced as `{{name}}`.
+- Extension types used here: date, shell, clipboard, form, random, script, echo.
+- Match directory: the folder holding Espanso's match YAML files.
+- Base file: `base.yml`, the default match file.
+- Quick mode: the form-based editor with trigger, replacement and insert buttons.
+- Blueprint mode: the node-based editor where a chain of nodes compiles to the replacement.
+- Node: a canvas block. Types: trigger, T (text), D (date), $ (shell), F (form), C (clipboard), ? (random), # (python script), & (concat/echo).
+- Chain: the linear sequence of nodes from the trigger node that is compiled to text.
+- Sync: the compilation between Quick fields and the Blueprint graph.
+- Placeholder: a `{{...}}` token in the replacement text.
+- Slice: one part of the Zustand store (navigation, files, editor, flow).
+- Sidecar: the hidden `.<file>.studio.json` file holding the canvas, written but never read.
+- Backup: the `.bak` copy made by `save_file` before overwriting.
+- Live Preview: the side panel showing an approximation of the generated YAML.
+- safeInvoke: the wrapper that calls a Tauri command and returns null on error.
+- Tauri command: a Rust function exposed to the frontend through `invoke`.
+- Capability: a Tauri permission file entry that grants plugin APIs to a window.
+- CSP: Content Security Policy, set to null in this app.
+- AppImage: the single-file Linux Espanso distribution that the installer downloads.
+- Wayland and X11: the two Linux display systems; they select different Espanso builds.
