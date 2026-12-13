@@ -6,6 +6,8 @@ import { QuickEditor } from './components/editor/QuickEditor';
 import { BlueprintEditor } from './components/editor/BlueprintEditor';
 import { LivePreview } from './components/editor/LivePreview';
 import { HelpView } from './components/views/HelpView';
+import { AssistantView } from './components/views/AssistantView';
+import { SettingsView } from './components/views/SettingsView';
 import { useStore } from './store/useStore';
 import { useResize } from './hooks/useResize';
 import { useWindowSize } from './hooks/useWindowSize';
@@ -227,6 +229,8 @@ function App() {
         >
           {currentView === 'home' && <HomeView />}
           {currentView === 'help' && <HelpView />}
+          {currentView === 'assistant' && <AssistantView />}
+          {currentView === 'settings' && <SettingsView />}
           {currentView === 'editor' && editorMode === 'quick' && <QuickEditor />}
           {currentView === 'editor' && editorMode === 'blueprint' && <BlueprintEditor />}
         </motion.div>

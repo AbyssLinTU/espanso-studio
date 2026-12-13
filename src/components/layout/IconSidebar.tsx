@@ -1,4 +1,4 @@
-import { Home, Plus, RefreshCw, BookOpen } from 'lucide-react';
+import { Home, Plus, RefreshCw, BookOpen, Bot, Settings } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -36,6 +36,8 @@ export const IconSidebar = () => {
     { id: 'home', icon: Home, label: 'Home', action: () => setCurrentView('home'), active: currentView === 'home' },
     { id: 'editor', icon: Plus, label: 'New Macro', action: () => resetEditor(), active: currentView === 'editor' },
     { id: 'help', icon: BookOpen, label: 'Help & Guide', action: () => setCurrentView('help'), active: currentView === 'help' },
+    { id: 'assistant', icon: Bot, label: 'Assistant', action: () => setCurrentView('assistant'), active: currentView === 'assistant' },
+    { id: 'settings', icon: Settings, label: 'Settings', action: () => setCurrentView('settings'), active: currentView === 'settings' },
   ];
 
   return (
@@ -46,9 +48,7 @@ export const IconSidebar = () => {
     >
       {/* Logo */}
       <div className={`pt-6 pb-8 flex ${isExpanded ? 'px-6 items-center gap-3' : 'justify-center'}`}>
-        <div className="w-10 h-10 shrink-0 rounded-xl bg-[#6366F1]/10 flex items-center justify-center text-[#818CF8] text-[15px] font-extrabold tracking-tight">
-          ES
-        </div>
+        <img src="/icon.png" alt="Espanso Studio" className="w-10 h-10 shrink-0 rounded-xl" draggable={false} />
         <AnimatePresence>
           {isExpanded && (
             <motion.span 

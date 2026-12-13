@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { EspansoService, safeInvoke } from '../EspansoService';
-import type { MacroCard } from '../../store/useStore';
+import type { MacroCard } from '../../types';
 
 // Mock Tauri Core IPC invoke function
 vi.mock('@tauri-apps/api/core', () => ({

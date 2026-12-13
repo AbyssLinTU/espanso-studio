@@ -47,10 +47,10 @@ export const QuickEditor = () => {
       <EditorHeader />
 
       <div className="flex-1 overflow-y-auto flex flex-col items-center">
-        <div className="w-full max-w-5xl px-[5%] md:px-[8%] xl:px-[10%] pt-12 pb-10 flex flex-col gap-8">
+        <div className="w-full max-w-5xl px-4 sm:px-[5%] md:px-[8%] xl:px-[10%] pt-6 md:pt-12 pb-10 flex flex-col gap-8">
           
           {/* Editor Area */}
-        <div className="bg-[#121214] border border-[#27272A] rounded-2xl p-10 shadow-sm flex flex-col gap-6">
+        <div className="bg-[#121214] border border-[#27272A] rounded-2xl p-5 md:p-10 shadow-sm flex flex-col gap-6">
           <div className="flex items-center gap-3 border-b border-[#2D2D30] pb-4">
             <FileEdit className="w-6 h-6 text-[#6366F1]" strokeWidth={2.5} />
             <div>
@@ -63,13 +63,13 @@ export const QuickEditor = () => {
             value={replaceText}
             onChange={(e) => setReplaceText(e.target.value)}
             placeholder="Hello, my name is {{clipboard}}!"
-            className="w-full h-48 bg-[#0B0B0D] border border-[#2D2D30] rounded-xl p-6 text-[16px] text-[#F4F4F5] placeholder:text-[#52525B] resize-none focus:outline-none focus:border-[#6366F1] leading-relaxed font-mono shadow-inner"
+            className="w-full h-48 bg-[#0B0B0D] border border-[#2D2D30] rounded-xl p-4 md:p-6 text-[16px] text-[#F4F4F5] placeholder:text-[#52525B] resize-none focus:outline-none focus:border-[#6366F1] leading-relaxed font-mono shadow-inner"
             spellCheck={false}
           />
         </div>
 
         {/* Quick Add Variables */}
-        <div className="bg-[#121214] border border-[#27272A] rounded-2xl p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-[#121214] border border-[#27272A] rounded-2xl p-5 md:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
            <span className="text-[14px] font-bold text-[#A1A1AA] uppercase tracking-wider px-2">Insert Variables:</span>
            <div className="flex flex-wrap gap-3">
             {QUICK_ADD_BUTTONS.map((btn) => (
@@ -87,7 +87,7 @@ export const QuickEditor = () => {
 
         {/* Variable Settings */}
         {variables.length > 0 && (
-          <div className="bg-[#121214] border border-[#27272A] rounded-2xl p-8 shadow-sm flex flex-col gap-6">
+          <div className="bg-[#121214] border border-[#27272A] rounded-2xl p-5 md:p-8 shadow-sm flex flex-col gap-6">
             <span className="text-[14px] font-bold text-[#A1A1AA] uppercase tracking-wider px-2">Variable Settings (Extensions)</span>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

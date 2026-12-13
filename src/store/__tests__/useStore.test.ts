@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useStore, type MacroCard } from '../useStore';
+import { useStore } from '../useStore';
+import type { MacroCard } from '../../types';
 
 describe('useStore - Zustand State Management', () => {
   beforeEach(() => {
@@ -177,5 +178,19 @@ describe('useStore - Zustand State Management', () => {
       expect(state.variables[0].name).toBe('opt');
       expect(state.variables[0].type).toBe('random');
     });
+  });
+
+  it('applyProposal gives duplicate-safe unique variable ids', () => {
+    useStore.getState().applyProposal({
+      trigger: ':a',
+      replace: '{{x}}',
+      triggerOptions: { word: false, case: false, prop_case: false },
+      variables: [
+        { name: 'x', type: 'date', params: {} },
+        { name: 'x', type: 'echo', params: {} },
+      ],
+    });
+    const ids = useStore.getState().variables.map((v) => v.id);
+    expect(new Set(ids).size).toBe(2);
   });
 });

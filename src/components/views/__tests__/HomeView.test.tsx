@@ -68,4 +68,20 @@ describe('HomeView Component', () => {
     expect(screen.getByText(':job1')).toBeInTheDocument();
     expect(screen.queryByText(':home1')).not.toBeInTheDocument();
   });
+
+  it('renders test input and clears text when clear button is clicked', () => {
+    render(<HomeView />);
+
+    const playgroundInput = screen.getByLabelText('Test Input:');
+    expect(playgroundInput).toBeInTheDocument();
+
+    fireEvent.change(playgroundInput, { target: { value: 'Testing input text' } });
+    expect(playgroundInput).toHaveValue('Testing input text');
+
+    const clearButton = screen.getByTitle('Clear test input');
+    expect(clearButton).toBeInTheDocument();
+
+    fireEvent.click(clearButton);
+    expect(playgroundInput).toHaveValue('');
+  });
 });
