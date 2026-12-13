@@ -1,23 +1,33 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
-import { SettingsService, embeddingChanged } from '../../services/SettingsService';
-import { useStore } from '../../store/useStore';
-import { PROVIDER_PRESETS } from '../../types';
-import type { AppSettings, ConnectionKind, IndexStatus, ProviderConfig, ProviderPreset } from '../../types';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { ChevronDown } from "lucide-react";
+import {
+  SettingsService,
+  embeddingChanged,
+} from "../../services/SettingsService";
+import { useStore } from "../../store/useStore";
+import { PROVIDER_PRESETS } from "../../types";
+import type {
+  AppSettings,
+  ConnectionKind,
+  IndexStatus,
+  ProviderConfig,
+  ProviderPreset,
+} from "../../types";
 
 const inputClass =
-  'w-full bg-[#18181B] border border-[#27272A] rounded-xl px-3 py-2 text-[13px] text-[#F4F4F5] placeholder-[#52525B] focus:outline-none focus:border-[#6366F1]/60';
+  "w-full bg-[#18181B] border border-[#27272A] rounded-xl px-3 py-2 text-[13px] text-[#F4F4F5] placeholder-[#52525B] focus:outline-none focus:border-[#6366F1]/60";
 const primaryBtn =
-  'px-4 py-2 rounded-xl text-[13px] font-medium bg-[#6366F1] text-white hover:bg-[#5558E6] transition-all disabled:opacity-50 disabled:cursor-not-allowed';
+  "px-4 py-2 rounded-xl text-[13px] font-medium bg-[#6366F1] text-white hover:bg-[#5558E6] transition-all disabled:opacity-50 disabled:cursor-not-allowed";
 const ghostBtn =
-  'px-4 py-2 rounded-xl text-[13px] font-medium bg-[#18181B] border border-[#27272A] text-[#E4E4E7] hover:bg-[#27272A] transition-all disabled:opacity-50 disabled:cursor-not-allowed';
+  "px-4 py-2 rounded-xl text-[13px] font-medium bg-[#18181B] border border-[#27272A] text-[#E4E4E7] hover:bg-[#27272A] transition-all disabled:opacity-50 disabled:cursor-not-allowed";
 
 function isInsecureRemoteUrl(url: string): boolean {
   const trimmed = url.trim();
   if (!/^http:\/\//i.test(trimmed)) return false;
   try {
     const host = new URL(trimmed).hostname.toLowerCase();
-    return host !== 'localhost' && host !== '127.0.0.1';
+    return host !== "localhost" && host !== "127.0.0.1";
   } catch {
     return false;
   }
@@ -46,10 +56,12 @@ const ProviderSection = ({
   onKeyChanged,
   onSaveSettings,
 }: ProviderSectionProps) => {
-  const [keyInput, setKeyInput] = useState('');
+  const [keyInput, setKeyInput] = useState("");
   const [replacing, setReplacing] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(
+    null,
+  );
 
   const showInput = !keySet || replacing;
   const id = `${kind}`;
@@ -59,7 +71,10 @@ const ProviderSection = ({
     onChange({
       ...config,
       preset,
-      baseUrl: preset === 'custom' ? config.baseUrl : (info?.baseUrl ?? config.baseUrl),
+      baseUrl:
+        preset === "custom"
+          ? config.baseUrl
+          : (info?.baseUrl ?? config.baseUrl),
     });
   };
 
@@ -67,10 +82,10 @@ const ProviderSection = ({
     if (!keyInput.trim()) return;
     try {
       await SettingsService.setApiKey(kind, keyInput);
-      setKeyInput('');
+      setKeyInput("");
       setReplacing(false);
       onKeyChanged(true);
-      toast.success('API key saved');
+      toast.success("API key saved");
     } catch (e) {
       toast.error(errorText(e));
     }
@@ -80,9 +95,9 @@ const ProviderSection = ({
     try {
       await SettingsService.clearApiKey(kind);
       setReplacing(false);
-      setKeyInput('');
+      setKeyInput("");
       onKeyChanged(false);
-      toast.success('API key removed');
+      toast.success("API key removed");
     } catch (e) {
       toast.error(errorText(e));
     }
@@ -111,22 +126,38 @@ const ProviderSection = ({
         <p className="text-[13px] text-[#71717A]">{description}</p>
       </div>
       <div className="flex flex-col gap-3 rounded-2xl border border-[#27272A] bg-[#111113] p-5">
-        <label className="flex flex-col gap-1.5 text-[12px] text-[#A1A1AA]" htmlFor={`${id}-preset`}>
+        <label
+          className="flex flex-col gap-1.5 text-[12px] text-[#A1A1AA]"
+          htmlFor={`${id}-preset`}
+        >
           Provider
-          <select
-            id={`${id}-preset`}
-            className={inputClass}
-            value={config.preset}
-            onChange={(e) => selectPreset(e.target.value as ProviderPreset)}
-          >
-            {PROVIDER_PRESETS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              id={`${id}-preset`}
+              className={`${inputClass} appearance-none pr-9 [color-scheme:dark]`}
+              value={config.preset}
+              onChange={(e) => selectPreset(e.target.value as ProviderPreset)}
+            >
+              {PROVIDER_PRESETS.map((p) => (
+                <option
+                  key={p.id}
+                  value={p.id}
+                  className="bg-[#18181B] text-[#F4F4F5]"
+                >
+                  {p.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              size={14}
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#71717A]"
+            />
+          </div>
         </label>
-        <label className="flex flex-col gap-1.5 text-[12px] text-[#A1A1AA]" htmlFor={`${id}-url`}>
+        <label
+          className="flex flex-col gap-1.5 text-[12px] text-[#A1A1AA]"
+          htmlFor={`${id}-url`}
+        >
           Base URL
           <input
             id={`${id}-url`}
@@ -142,7 +173,10 @@ const ProviderSection = ({
             </span>
           )}
         </label>
-        <label className="flex flex-col gap-1.5 text-[12px] text-[#A1A1AA]" htmlFor={`${id}-model`}>
+        <label
+          className="flex flex-col gap-1.5 text-[12px] text-[#A1A1AA]"
+          htmlFor={`${id}-model`}
+        >
           Model
           <input
             id={`${id}-model`}
@@ -162,10 +196,19 @@ const ProviderSection = ({
                 autoComplete="off"
                 className={inputClass}
                 value={keyInput}
-                placeholder={config.preset === 'ollama' || config.preset === 'custom' ? 'Optional' : 'Paste your key'}
+                placeholder={
+                  config.preset === "ollama" || config.preset === "custom"
+                    ? "Optional"
+                    : "Paste your key"
+                }
                 onChange={(e) => setKeyInput(e.target.value)}
               />
-              <button type="button" className={primaryBtn} disabled={!keyInput.trim()} onClick={saveKey}>
+              <button
+                type="button"
+                className={primaryBtn}
+                disabled={!keyInput.trim()}
+                onClick={saveKey}
+              >
                 Save key
               </button>
               {keySet && (
@@ -174,7 +217,7 @@ const ProviderSection = ({
                   className={ghostBtn}
                   onClick={() => {
                     setReplacing(false);
-                    setKeyInput('');
+                    setKeyInput("");
                   }}
                 >
                   Cancel
@@ -184,7 +227,11 @@ const ProviderSection = ({
           ) : (
             <div className="flex items-center gap-3">
               <span className="text-[13px] text-[#34D399]">Key saved</span>
-              <button type="button" className={ghostBtn} onClick={() => setReplacing(true)}>
+              <button
+                type="button"
+                className={ghostBtn}
+                onClick={() => setReplacing(true)}
+              >
                 Replace
               </button>
               <button type="button" className={ghostBtn} onClick={removeKey}>
@@ -194,11 +241,19 @@ const ProviderSection = ({
           )}
         </div>
         <div className="flex items-center gap-3 pt-1">
-          <button type="button" className={ghostBtn} disabled={busy} onClick={test}>
-            {busy ? 'Testing...' : 'Test connection'}
+          <button
+            type="button"
+            className={ghostBtn}
+            disabled={busy}
+            onClick={test}
+          >
+            {busy ? "Testing..." : "Test connection"}
           </button>
           {result && (
-            <span className={`text-[12px] ${result.ok ? 'text-[#34D399]' : 'text-[#F87171]'}`} role="status">
+            <span
+              className={`text-[12px] ${result.ok ? "text-[#34D399]" : "text-[#F87171]"}`}
+              role="status"
+            >
               {result.text}
             </span>
           )}
@@ -277,11 +332,17 @@ export const SettingsView = () => {
 
   if (loadError) {
     return (
-      <div className="flex-1 h-full bg-[#0B0B0D] p-8 text-[13px] text-[#F87171]">{loadError}</div>
+      <div className="flex-1 h-full bg-[#0B0B0D] p-8 text-[13px] text-[#F87171]">
+        {loadError}
+      </div>
     );
   }
   if (!settings) {
-    return <div className="flex-1 h-full bg-[#0B0B0D] p-8 text-[13px] text-[#71717A]">Loading...</div>;
+    return (
+      <div className="flex-1 h-full bg-[#0B0B0D] p-8 text-[13px] text-[#71717A]">
+        Loading...
+      </div>
+    );
   }
 
   const changed = embeddingChanged(status, settings);
@@ -317,7 +378,7 @@ export const SettingsView = () => {
     setIndexBusy(true);
     try {
       setStatus(await SettingsService.clearIndex());
-      toast.success('Index cleared');
+      toast.success("Index cleared");
     } catch (e) {
       toast.error(errorText(e));
     } finally {
@@ -362,7 +423,9 @@ export const SettingsView = () => {
         <section className="flex flex-col gap-4" aria-label="Index">
           <div>
             <h2 className="text-[18px] font-bold text-[#F4F4F5]">Index</h2>
-            <p className="text-[13px] text-[#71717A]">Local search index built from the bundled docs.</p>
+            <p className="text-[13px] text-[#71717A]">
+              Local search index built from the bundled docs.
+            </p>
           </div>
           <div className="flex flex-col gap-3 rounded-2xl border border-[#27272A] bg-[#111113] p-5">
             <label className="flex items-center gap-2 text-[13px] text-[#E4E4E7]">
@@ -376,30 +439,51 @@ export const SettingsView = () => {
             <div className="text-[12px] text-[#A1A1AA]" role="status">
               {status
                 ? `${status.chunks} chunks, ${status.embeddedChunks} embedded${
-                    status.embeddingModel ? `, model ${status.embeddingModel}` : ''
-                  }${status.updatedAt ? `, updated ${status.updatedAt}` : ''}${
-                    status.vectorsEnabled ? '' : ', keyword search only'
+                    status.embeddingModel
+                      ? `, model ${status.embeddingModel}`
+                      : ""
+                  }${status.updatedAt ? `, updated ${status.updatedAt}` : ""}${
+                    status.vectorsEnabled ? "" : ", keyword search only"
                   }`
-                : 'Index is not built yet'}
+                : "Index is not built yet"}
             </div>
             {confirming && (
               <div className="rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-4 py-3 text-[12px] text-[#E4E4E7]">
-                The embedding model changed since the last build. The index will be rebuilt from scratch.
+                The embedding model changed since the last build. The index will
+                be rebuilt from scratch.
                 <div className="flex gap-2 mt-3">
-                  <button type="button" className={primaryBtn} onClick={runRebuild}>
+                  <button
+                    type="button"
+                    className={primaryBtn}
+                    onClick={runRebuild}
+                  >
                     Confirm rebuild
                   </button>
-                  <button type="button" className={ghostBtn} onClick={() => setConfirming(false)}>
+                  <button
+                    type="button"
+                    className={ghostBtn}
+                    onClick={() => setConfirming(false)}
+                  >
                     Cancel
                   </button>
                 </div>
               </div>
             )}
             <div className="flex gap-3">
-              <button type="button" className={primaryBtn} disabled={indexBusy} onClick={onRebuild}>
-                {indexBusy ? 'Working...' : 'Rebuild'}
+              <button
+                type="button"
+                className={primaryBtn}
+                disabled={indexBusy}
+                onClick={onRebuild}
+              >
+                {indexBusy ? "Working..." : "Rebuild"}
               </button>
-              <button type="button" className={ghostBtn} disabled={indexBusy} onClick={onClear}>
+              <button
+                type="button"
+                className={ghostBtn}
+                disabled={indexBusy}
+                onClick={onClear}
+              >
                 Clear
               </button>
             </div>
