@@ -37,7 +37,21 @@ fn run_step(label: &str, cmd: &mut Command) -> Result<(), String> {
 }
 
 #[cfg(target_os = "linux")]
+static INSTALLING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+#[cfg(target_os = "linux")]
 pub fn install_unix() -> Result<String, String> {
+    use std::sync::atomic::Ordering;
+    if INSTALLING.swap(true, Ordering::SeqCst) {
+        return Err("An installation is already in progress".to_string());
+    }
+    let result = install_linux_inner();
+    INSTALLING.store(false, Ordering::SeqCst);
+    result
+}
+
+#[cfg(target_os = "linux")]
+fn install_linux_inner() -> Result<String, String> {
     use std::fs;
     use std::os::unix::fs::PermissionsExt;
 
