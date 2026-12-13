@@ -7,6 +7,7 @@ mod index;
 mod installer;
 mod prompt;
 mod settings;
+mod types;
 
 use std::fs;
 use std::path::PathBuf;

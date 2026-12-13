@@ -1,14 +1,9 @@
+use crate::types::assistant::SseItem;
 use serde_json::Value;
 
 #[derive(Default)]
 pub struct SseParser {
     buf: Vec<u8>,
-}
-
-#[derive(Debug, PartialEq, Eq)]
-pub enum SseItem {
-    Data(String),
-    Done,
 }
 
 impl SseParser {

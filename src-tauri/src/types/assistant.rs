@@ -15,7 +15,8 @@ pub enum AssistantEvent {
     Error { message: String },
 }
 
-#[derive(Default)]
-pub(super) struct StreamState {
-    pub(super) finished: bool,
+#[derive(Debug, PartialEq, Eq)]
+pub enum SseItem {
+    Data(String),
+    Done,
 }

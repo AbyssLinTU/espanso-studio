@@ -43,7 +43,7 @@ All in `src-tauri/src`:
 - `embeddings.rs`: batched calls to an OpenAI-compatible `/embeddings` endpoint.
 - `index.rs`: SQLite index with FTS5 and sqlite-vec, rebuild, status, clear, hybrid search with Reciprocal Rank Fusion.
 - `prompt.rs`: system prompt, excerpt sanitizing, history trimming.
-- `assistant/mod.rs`: streaming chat command through a Tauri Channel, cancellation. `assistant/types.rs`: shared types. `assistant/sse.rs`: SSE parser.
+- `assistant/mod.rs`: streaming chat command through a Tauri Channel, cancellation. `types/`: all plain Rust data types (structs and enums), one file per area; put new data types there. `assistant/sse.rs`: SSE parser.
 
 The frontend counterparts are `src/components/views/AssistantView.tsx`, `SettingsView.tsx`, `src/services/AssistantService.ts`, `SettingsService.ts` and `src/parsers/macroProposal.ts`. Details are in `docs/assistant.md` and `docs/architecture.md`. The assistant indexes `docs/*.md`, so keep those files accurate.
 

@@ -1,10 +1,6 @@
-pub const MAX_CHARS: usize = 3200;
+pub use crate::types::chunker::DocChunk;
 
-#[derive(Debug, Clone, PartialEq)]
-pub struct DocChunk {
-    pub heading: String,
-    pub text: String,
-}
+pub const MAX_CHARS: usize = 3200;
 
 fn is_fence(line: &str) -> bool {
     let t = line.trim_start();

@@ -10,10 +10,9 @@ use crate::diagnostics::{TraceDraft, TraceStore};
 use crate::prompt;
 
 mod sse;
-mod types;
 
+pub use crate::types::assistant::*;
 pub use sse::*;
-pub use types::*;
 use crate::{index, settings};
 
 const IDLE_TIMEOUT: Duration = Duration::from_secs(90);
@@ -55,6 +54,11 @@ fn sanitize_history(messages: Vec<ChatMessage>) -> Vec<ChatMessage> {
         .filter(|m| (m.role == "user" || m.role == "assistant") && !m.content.trim().is_empty())
         .collect();
     prompt::trim_history(&filtered, |m| m.role == "assistant")
+}
+
+#[derive(Default)]
+struct StreamState {
+    finished: bool,
 }
 
 type Sink<'a> = &'a mut dyn FnMut(AssistantEvent) -> bool;

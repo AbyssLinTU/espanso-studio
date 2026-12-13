@@ -3,12 +3,12 @@ use crate::index::{self, SearchMode, SearchOutcome};
 use crate::settings::{self, allows_empty_key, ProviderConfig};
 use crate::embeddings;
 use futures_util::StreamExt;
-use serde::Serialize;
 use std::collections::VecDeque;
 use std::future::Future;
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, State};
+use crate::types::diagnostics::{DiagnosticStep, DiagnosticsReport, Trace, TraceHit};
 
 const MAX_TRACES: usize = 50;
 const MAX_ANSWER_CHARS: usize = 4000;
@@ -21,47 +21,6 @@ const PROBE_QUESTION: &str = "Reply with the single word: pong";
 const PROBE_SYSTEM: &str = "You are a connectivity test. Follow the user's instruction exactly.";
 const EMBED_PROBE: &str = "espanso trigger test";
 const SEARCH_QUERY: &str = "how do I create a trigger with a date variable";
-
-#[derive(Serialize, Clone, Debug)]
-#[serde(rename_all = "camelCase")]
-pub struct DiagnosticStep {
-    pub name: String,
-    pub ok: bool,
-    pub detail: String,
-    pub ms: u64,
-}
-
-#[derive(Serialize, Clone, Debug)]
-#[serde(rename_all = "camelCase")]
-pub struct DiagnosticsReport {
-    pub steps: Vec<DiagnosticStep>,
-}
-
-#[derive(Serialize, Clone, Debug)]
-#[serde(rename_all = "camelCase")]
-pub struct TraceHit {
-    pub source: String,
-    pub heading: String,
-    pub score: f64,
-    pub via: String,
-}
-
-#[derive(Serialize, Clone, Debug)]
-#[serde(rename_all = "camelCase")]
-pub struct Trace {
-    pub id: u64,
-    pub started_at: u64,
-    pub question: String,
-    pub model: String,
-    pub vectors_used: bool,
-    pub hits: Vec<TraceHit>,
-    pub first_token_ms: Option<u64>,
-    pub total_ms: u64,
-    pub output_chars: u32,
-    pub answer: String,
-    pub status: String,
-    pub error: Option<String>,
-}
 
 #[derive(Default)]
 struct TraceInner {

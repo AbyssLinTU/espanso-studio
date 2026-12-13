@@ -3,7 +3,6 @@ use crate::embeddings;
 use crate::prompt;
 use crate::settings;
 use rusqlite::{params, Connection, OptionalExtension};
-use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -12,6 +11,7 @@ use std::sync::Once;
 use std::time::Duration;
 use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Manager, State};
+pub use crate::types::index::{Chunk, IndexStatus, MacroText, SearchMode, SearchOutcome, VectorState};
 
 const RRF_K: f64 = 60.0;
 const CANDIDATES: usize = 20;
@@ -20,33 +20,6 @@ const INDEX_EMBED_TIMEOUT: Duration = Duration::from_secs(60);
 
 #[derive(Default)]
 pub struct IndexLock(pub tokio::sync::Mutex<()>);
-
-#[derive(Serialize, Clone, Debug)]
-#[serde(rename_all = "camelCase")]
-pub struct IndexStatus {
-    pub chunks: u32,
-    pub embedded_chunks: u32,
-    pub updated_at: Option<String>,
-    pub embedding_model: Option<String>,
-    pub embedding_base_url: Option<String>,
-    pub vectors_enabled: bool,
-}
-
-#[derive(Deserialize, Clone, Debug)]
-#[serde(rename_all = "camelCase")]
-pub struct MacroText {
-    pub trigger: String,
-    pub replace: String,
-}
-
-#[derive(Serialize, Clone, Debug)]
-#[serde(rename_all = "camelCase")]
-pub struct Chunk {
-    pub source: String,
-    pub heading: String,
-    pub text: String,
-    pub score: f64,
-}
 
 struct NewChunk {
     source: String,
@@ -648,28 +621,6 @@ fn load_chunks(conn: &Connection, ranked: &[(i64, f64)]) -> Result<Vec<Chunk>, S
         }
     }
     Ok(out)
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum SearchMode {
-    Keywords,
-    Vectors,
-    Hybrid,
-}
-
-#[derive(Default, Clone, Debug)]
-pub struct SearchOutcome {
-    pub chunks: Vec<Chunk>,
-    pub via: Vec<String>,
-    pub vectors_used: bool,
-}
-
-#[derive(Clone, Debug)]
-pub struct VectorState {
-    pub index_exists: bool,
-    pub status: IndexStatus,
-    pub matches_settings: bool,
-    pub can_embed: bool,
 }
 
 impl VectorState {
