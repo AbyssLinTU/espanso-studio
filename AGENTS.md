@@ -54,6 +54,7 @@ The frontend counterparts are `src/components/views/AssistantView.tsx`, `Setting
 - `npx vitest run`
 - `cargo check` in `src-tauri`
 - `cargo test` in `src-tauri` (needs the system libraries above)
+- Rust unit tests: keep short sets inline in `#[cfg(test)] mod tests`; move sets of about ten tests or more to a sibling `tests.rs` declared with `#[cfg(test)] mod tests;`
 
 ## Conventions
 

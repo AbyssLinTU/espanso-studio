@@ -23,6 +23,7 @@ Seven TypeScript test files and Rust unit tests inside the backend modules.
 
 ## What is not covered
 
+- Rust test layout: small test sets stay inline in a `#[cfg(test)] mod tests` block at the end of the file. Large sets live in a sibling file declared with `#[cfg(test)] mod tests;`: `index/tests.rs`, `diagnostics/tests.rs`, `assistant/tests.rs` and `assistant/sse/tests.rs`. They are still child modules, so they can reach private items.
 - Rust tests are not run by CI, which does not compile Rust. The file and installer commands in lib.rs and installer.rs have no tests.
 - The assistant against real providers: all tests use mocked services or fixtures. See [known-issues.md](known-issues.md).
 - App.tsx: shortcuts, the save pipeline, the install modal flow.
