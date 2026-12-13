@@ -48,7 +48,7 @@ pub fn install_unix() -> Result<String, String> {
     let wayland = std::env::var("XDG_SESSION_TYPE")
         .map(|v| v.eq_ignore_ascii_case("wayland"))
         .unwrap_or(false);
-    let asset = if wayland { "Espanso-Wayland.AppImage" } else { "Espanso-X11.AppImage" };
+    let asset = "Espanso-X11.AppImage";
     let url = format!("https://github.com/espanso/espanso/releases/latest/download/{}", asset);
 
     let target = bin_dir.join("espanso");
@@ -57,7 +57,7 @@ pub fn install_unix() -> Result<String, String> {
     run_step(
         "Download",
         Command::new("curl")
-            .args(["-fL", "--retry", "2", "-o"])
+            .args(["-fsSL", "--retry", "2", "-o"])
             .arg(&partial)
             .arg(&url),
     )?;
@@ -69,15 +69,7 @@ pub fn install_unix() -> Result<String, String> {
     let mut notes: Vec<String> = Vec::new();
 
     if wayland {
-        if let Err(e) = run_step(
-            "Wayland capability",
-            Command::new("pkexec")
-                .arg("setcap")
-                .arg("cap_dac_override+p")
-                .arg(&target),
-        ) {
-            notes.push(e);
-        }
+        notes.push("The official release has no Wayland AppImage, so the X11 build was installed; text expansion may be limited in native Wayland apps".to_string());
     }
 
     if let Err(e) = run_step(

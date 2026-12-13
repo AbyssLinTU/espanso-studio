@@ -9,7 +9,7 @@
 ## "Installation failed: ..."
 
 - Linux, "Download failed": check network access to github.com and that `curl` is installed.
-- Linux Wayland: the privilege prompt (`pkexec`) may be missing or cancelled. The binary is still installed; the message "Needs attention" lists the step. Run `sudo setcap cap_dac_override+p ~/.local/bin/espanso` manually.
+- Linux Wayland: only the X11 AppImage is installed, so expansion may be limited in native Wayland apps. For full Wayland support install the official Wayland deb package from the Espanso releases page.
 - macOS: without Homebrew the app opens the Espanso install page instead. Install Homebrew or follow the page. Grant Accessibility permission in System Settings.
 - Windows: the bundled installer is only launched. Complete its wizard, then restart the app.
 
@@ -25,7 +25,7 @@
 - The app confirms "Saved & restarted!" even when the write or restart failed. Check the file in the match directory and run `espanso restart` manually.
 - Check `espanso log` for a configuration error.
 - Triggers with `word` enabled expand only at word boundaries.
-- Linux Wayland needs the capability described above. Linux X11 may need `xdotool` and `xclip` (general Espanso requirement).
+- Linux X11 may need `xdotool` and `xclip` (general Espanso requirement).
 - macOS: the app may be editing a directory that Espanso does not use, see [known-issues.md](known-issues.md), item 23. Check `espanso path`.
 
 ## My comments, imports or other keys disappeared

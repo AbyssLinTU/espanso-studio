@@ -39,16 +39,15 @@ The frontend (`EspansoService.install`) calls `invoke` directly, so any `Err` be
 ## Linux
 
 1. Requires `HOME`. Creates `~/.local/bin` if needed.
-2. Chooses the asset by the `XDG_SESSION_TYPE` environment variable. Case-insensitive `wayland` selects `Espanso-Wayland.AppImage`; anything else selects `Espanso-X11.AppImage`.
+2. Chooses the asset by the `XDG_SESSION_TYPE` environment variable. The asset is always `Espanso-X11.AppImage`, because the official release has no Wayland AppImage (it returned 404). On Wayland a note is added saying expansion may be limited in native Wayland apps.
 3. Downloads `https://github.com/espanso/espanso/releases/latest/download/<asset>` with `curl -fL --retry 2 -o ~/.local/bin/espanso.download`. A failure here aborts with "Download failed: <stderr>" (or "Download could not start" if curl is missing).
 4. Sets mode 0755 and renames to `~/.local/bin/espanso`.
 5. Non-fatal steps, each collected as a note on failure:
-   - Wayland only: `pkexec setcap cap_dac_override+p <binary>` (a graphical privilege prompt).
    - `espanso service register` with `APPIMAGE_EXTRACT_AND_RUN=1`.
    - `espanso start` with `APPIMAGE_EXTRACT_AND_RUN=1`.
 6. Returns "Espanso installed to <path>" plus ". Needs attention: <notes joined by '; '>" when any step failed.
 
-Requirements: `curl` on PATH, network access to GitHub, and for Wayland a polkit agent. `~/.local/bin` must be on PATH for a terminal to find `espanso`, although the app also searches that directory directly.
+Requirements: `curl` on PATH, network access to GitHub, and nothing else. `~/.local/bin` must be on PATH for a terminal to find `espanso`, although the app also searches that directory directly.
 
 ## macOS
 

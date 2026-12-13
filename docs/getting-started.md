@@ -53,7 +53,7 @@ A note under the buttons says: "After installation, please restart Espanso Studi
 What each platform does is described in [installer.md](installer.md):
 
 - Windows: launches the bundled `espanso-installer.exe` and returns immediately. You finish the installation in that installer.
-- Linux: downloads the X11 or Wayland AppImage to `~/.local/bin/espanso` with `curl`, then tries to register and start the service. On Wayland it asks for administrator rights through `pkexec setcap`.
+- Linux: downloads the X11 AppImage to `~/.local/bin/espanso` with `curl`, then tries to register and start the service. On Wayland the X11 build is still used and a note about limited expansion is shown.
 - macOS: runs `brew install --cask espanso` if Homebrew exists, otherwise opens the official install page in the browser. Grant Accessibility access when macOS asks.
 
 ## Installing Espanso manually
