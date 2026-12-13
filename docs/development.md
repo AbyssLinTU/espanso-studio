@@ -34,7 +34,7 @@ Running only `npm run dev` serves the UI in a browser. In that mode every backen
 npm run tauri build
 ```
 
-Output is under src-tauri/target/release/bundle. Targets are "all" for the current platform. The version is 1.0.3 and must be kept consistent in package.json, src-tauri/tauri.conf.json and src-tauri/Cargo.toml.
+Output is under src-tauri/target/release/bundle. Targets are "all" for the current platform. The version is 1.1.0 and must be kept consistent in package.json, src-tauri/tauri.conf.json and src-tauri/Cargo.toml.
 
 ## Project layout
 

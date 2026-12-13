@@ -32,17 +32,17 @@ export const EditorHeader = () => {
   };
 
   return (
-    <div className="flex items-center h-20 px-8 bg-[#0F0F11] border-b border-[#27272A] shrink-0 z-20 shadow-md relative gap-8">
+    <div className="flex flex-wrap items-center min-h-20 px-4 lg:px-8 py-3 bg-[#0F0F11] border-b border-[#27272A] shrink-0 z-20 shadow-md relative gap-x-4 gap-y-3 lg:gap-x-8">
       
       {/* Left Section: Title (Fixed Width) */}
-      <div className="flex-none min-w-[160px]">
+      <div className="flex-none lg:min-w-[160px]">
         <h1 className="text-xl font-bold text-[#F4F4F5] truncate">
           {editorMode === 'quick' ? 'Create Macro' : 'Blueprint Editor'}
         </h1>
       </div>
 
       {/* Center Section: Flexible Switcher Area */}
-      <div className="flex-1 flex justify-center">
+      <div className="flex lg:flex-1 lg:justify-center">
         <div className="flex bg-[#1E1E21] p-1 rounded-xl gap-1 shrink-0">
           <button
             onClick={() => setEditorMode('quick')}
@@ -64,10 +64,10 @@ export const EditorHeader = () => {
       </div>
 
       {/* Right Section: Workflow Tools (Fixed Content) */}
-      <div className="flex-none flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 ml-auto">
         
         {/* Trigger Input and Settings Group */}
-        <div className="flex items-center gap-3 border-r border-[#2D2D30] pr-4 flex-none">
+        <div className="flex flex-wrap items-center gap-3 xl:border-r border-[#2D2D30] xl:pr-4">
           <div className="flex flex-col relative">
             <div className="flex items-center gap-2 flex-none">
               <span className="text-[13px] text-[#71717A] font-semibold hidden sm:block">Trigger</span>
@@ -77,7 +77,7 @@ export const EditorHeader = () => {
                   value={triggerText || ''}
                   onChange={(e) => setTriggerText(e.target.value)}
                   placeholder=":trigger"
-                  className={`bg-[#151517] border rounded-lg px-3 py-1.5 w-[140px] md:w-[180px] text-[14px] font-bold text-[#F4F4F5] placeholder:text-[#52525B] focus:outline-none transition-all shadow-inner ${
+                  className={`bg-[#151517] border rounded-lg px-3 py-1.5 w-[130px] lg:w-[180px] text-[14px] font-bold text-[#F4F4F5] placeholder:text-[#52525B] focus:outline-none transition-all shadow-inner ${
                     isDuplicate ? 'border-[#F59E0B] focus:border-[#F59E0B]' : 'border-[#333338] focus:border-[#6366F1]'
                   }`}
                 />

@@ -1,6 +1,6 @@
 # Espanso Studio Documentation
 
-Espanso Studio is a desktop application for creating and editing Espanso text-expander macros without writing YAML by hand. It is built with Tauri 2 (Rust) and React 19 (Vite 7, TypeScript, Tailwind CSS 4, Zustand 5, @xyflow/react 12, the `yaml` library). The application version is 1.0.3 (package.json, src-tauri/tauri.conf.json, src-tauri/Cargo.toml).
+Espanso Studio is a desktop application for creating and editing Espanso text-expander macros without writing YAML by hand. It is built with Tauri 2 (Rust) and React 19 (Vite 7, TypeScript, Tailwind CSS 4, Zustand 5, @xyflow/react 12, the `yaml` library). The application version is 1.1.0 (package.json, src-tauri/tauri.conf.json, src-tauri/Cargo.toml).
 
 The app offers two ways to author a macro:
 

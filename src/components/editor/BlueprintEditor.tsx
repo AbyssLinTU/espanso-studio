@@ -75,12 +75,12 @@ export const BlueprintEditor = () => {
       <EditorHeader />
 
       {/* Workspace Three Panels - strictly 100vh minus exactly 80px (header) */}
-      <div className="h-[calc(100vh-80px)] flex overflow-hidden">
+      <div className="flex-1 min-h-0 flex overflow-hidden">
         
         {/* Left: Nodes Palette (min-w-260px) */}
         <div
           className={`bg-[#121214] border-r border-[#27272A] flex flex-col transition-all duration-300 z-10 ${
-            nodesCollapsed ? 'w-0 min-w-0 overflow-hidden border-r-0' : 'w-[260px] min-w-[260px]'
+            nodesCollapsed ? 'w-0 min-w-0 overflow-hidden border-r-0' : 'w-[200px] min-w-[200px] xl:w-[260px] xl:min-w-[260px]'
           }`}
         >
           {!nodesCollapsed && (
@@ -149,7 +149,7 @@ export const BlueprintEditor = () => {
         {/* Right: Properties Panel (min-w-320px) */}
         <div
           className={`bg-[#121214] border-l border-[#27272A] flex flex-col transition-all duration-300 z-10 ${
-            propsCollapsed ? 'w-0 min-w-0 overflow-hidden border-l-0' : 'w-[320px] min-w-[320px]'
+            propsCollapsed ? 'w-0 min-w-0 overflow-hidden border-l-0' : 'w-[240px] min-w-[240px] xl:w-[320px] xl:min-w-[320px]'
           }`}
         >
           {!propsCollapsed && (
