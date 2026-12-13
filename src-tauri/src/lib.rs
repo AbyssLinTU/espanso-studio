@@ -1,6 +1,7 @@
 mod assistant;
 mod chunker;
 mod connection;
+mod diagnostics;
 mod embeddings;
 mod index;
 mod installer;
@@ -189,6 +190,7 @@ pub fn run() {
     .plugin(tauri_plugin_fs::init())
     .manage(assistant::AssistantState::default())
     .manage(index::IndexLock::default())
+    .manage(diagnostics::TraceStore::default())
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -216,7 +218,10 @@ pub fn run() {
         index::rebuild_index,
         index::clear_index,
         assistant::assistant_ask,
-        assistant::assistant_cancel
+        assistant::assistant_cancel,
+        diagnostics::run_diagnostics,
+        diagnostics::assistant_traces,
+        diagnostics::clear_assistant_traces
     ])
     .run(tauri::generate_context!())
     .expect("error while running tauri application");

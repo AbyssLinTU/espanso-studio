@@ -650,33 +650,125 @@ fn load_chunks(conn: &Connection, ranked: &[(i64, f64)]) -> Result<Vec<Chunk>, S
     Ok(out)
 }
 
-pub async fn hybrid_search(app: &AppHandle, query: &str, k: usize) -> Result<Vec<Chunk>, String> {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SearchMode {
+    Keywords,
+    Vectors,
+    Hybrid,
+}
+
+#[derive(Default, Clone, Debug)]
+pub struct SearchOutcome {
+    pub chunks: Vec<Chunk>,
+    pub via: Vec<String>,
+    pub vectors_used: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct VectorState {
+    pub index_exists: bool,
+    pub status: IndexStatus,
+    pub matches_settings: bool,
+    pub can_embed: bool,
+}
+
+impl VectorState {
+    pub fn usable(&self) -> bool {
+        self.status.vectors_enabled && self.matches_settings && self.can_embed
+    }
+
+    pub fn unusable_reason(&self) -> Option<&'static str> {
+        if !self.can_embed {
+            Some("embeddings are not configured")
+        } else if !self.index_exists {
+            Some("the index has not been built")
+        } else if !self.status.vectors_enabled {
+            Some("the index has no vectors")
+        } else if !self.matches_settings {
+            Some("the index vectors do not match the current embedding settings")
+        } else {
+            None
+        }
+    }
+}
+
+fn via_label(in_keywords: bool, in_vectors: bool) -> &'static str {
+    match (in_keywords, in_vectors) {
+        (true, true) => "both",
+        (false, true) => "vector",
+        _ => "keyword",
+    }
+}
+
+fn merge_with_via(keywords: Option<&[i64]>, vectors: Option<&[i64]>, k: usize) -> Vec<(i64, f64, &'static str)> {
+    let mut lists: Vec<Vec<i64>> = Vec::new();
+    if let Some(l) = keywords {
+        lists.push(l.to_vec());
+    }
+    if let Some(l) = vectors {
+        lists.push(l.to_vec());
+    }
+    rrf_merge(&lists, k)
+        .into_iter()
+        .map(|(id, score)| {
+            let in_k = keywords.map(|l| l.contains(&id)).unwrap_or(false);
+            let in_v = vectors.map(|l| l.contains(&id)).unwrap_or(false);
+            (id, score, via_label(in_k, in_v))
+        })
+        .collect()
+}
+
+fn vector_state_for(path: &Path, cfg: &settings::Settings, can_embed: bool) -> Result<VectorState, String> {
+    if !path.exists() {
+        return Ok(VectorState {
+            index_exists: false,
+            status: empty_status(),
+            matches_settings: false,
+            can_embed,
+        });
+    }
+    let conn = open_db(path)?;
+    let status = read_status(&conn);
+    let matches_settings = status.embedding_model.as_deref() == Some(cfg.embeddings.model.as_str())
+        && status.embedding_base_url.as_deref() == Some(cfg.embeddings.base_url.trim());
+    Ok(VectorState {
+        index_exists: true,
+        status,
+        matches_settings,
+        can_embed,
+    })
+}
+
+pub async fn vector_state(app: &AppHandle) -> Result<VectorState, String> {
+    let path = db_path(app)?;
+    let cfg = settings::load_settings(app);
+    let key = settings::api_key_async("embeddings").await.unwrap_or(None);
+    let can_embed = key.is_some() || settings::allows_empty_key(&cfg.embeddings.preset);
+    blocking(move || vector_state_for(&path, &cfg, can_embed)).await
+}
+
+pub async fn search_with_mode(
+    app: &AppHandle,
+    query: &str,
+    k: usize,
+    mode: SearchMode,
+) -> Result<SearchOutcome, String> {
     let path = db_path(app)?;
     if !path.exists() || query.trim().is_empty() || k == 0 {
-        return Ok(Vec::new());
+        return Ok(SearchOutcome::default());
     }
     let cfg = settings::load_settings(app);
     let key = settings::api_key_async("embeddings").await.unwrap_or(None);
     let can_embed = key.is_some() || settings::allows_empty_key(&cfg.embeddings.preset);
 
-    let p = path.clone();
-    let (vectors_ready, model_ok) = blocking(move || {
-        let conn = open_db(&p)?;
-        let st = read_status(&conn);
-        let base = get_meta(&conn, "embedding_base_url");
-        Ok((st.vectors_enabled, (st.embedding_model, base)))
-    })
-    .await
-    .map(|(v, (m, b))| {
-        (
-            v,
-            m.as_deref() == Some(cfg.embeddings.model.as_str())
-                && b.as_deref() == Some(cfg.embeddings.base_url.trim()),
-        )
-    })?;
+    let state = {
+        let (p, c) = (path.clone(), cfg.clone());
+        blocking(move || vector_state_for(&p, &c, can_embed)).await?
+    };
 
     let mut query_vec: Option<Vec<f32>> = None;
-    if vectors_ready && model_ok && can_embed {
+    let mut embed_error: Option<String> = None;
+    if mode != SearchMode::Keywords && state.usable() {
         match embeddings::embed_all(
             &cfg.embeddings.base_url,
             &cfg.embeddings.model,
@@ -687,21 +779,48 @@ pub async fn hybrid_search(app: &AppHandle, query: &str, k: usize) -> Result<Vec
         .await
         {
             Ok(mut v) => query_vec = v.pop(),
-            Err(e) => log::warn!("query embedding failed, using text search only: {}", e),
+            Err(e) => {
+                log::warn!("query embedding failed, using text search only: {}", e);
+                embed_error = Some(e);
+            }
         }
+    }
+    if mode == SearchMode::Vectors && query_vec.is_none() {
+        return Err(match (embed_error, state.unusable_reason()) {
+            (Some(e), _) => format!("Query embedding failed: {}", e),
+            (None, Some(r)) => format!("Vector search is not available: {}", r),
+            (None, None) => "Vector search is not available".to_string(),
+        });
     }
 
     let q = query.to_string();
     blocking(move || {
         let conn = open_db(&path)?;
-        let mut lists = vec![fts_search(&conn, &q, CANDIDATES)?];
-        if let Some(v) = &query_vec {
-            if let Ok(ids) = vec_search(&conn, v, CANDIDATES) {
-                lists.push(ids);
+        let keywords = if mode == SearchMode::Vectors {
+            None
+        } else {
+            Some(fts_search(&conn, &q, CANDIDATES)?)
+        };
+        let vectors = match &query_vec {
+            Some(v) => match vec_search(&conn, v, CANDIDATES) {
+                Ok(ids) => Some(ids),
+                Err(e) if mode == SearchMode::Vectors => return Err(e),
+                Err(_) => None,
+            },
+            None => None,
+        };
+        let merged = merge_with_via(keywords.as_deref(), vectors.as_deref(), k);
+        let mut out = SearchOutcome {
+            vectors_used: vectors.is_some(),
+            ..SearchOutcome::default()
+        };
+        for (id, score, via) in merged {
+            if let Some(chunk) = load_chunks(&conn, &[(id, score)])?.pop() {
+                out.chunks.push(chunk);
+                out.via.push(via.to_string());
             }
         }
-        let ranked = rrf_merge(&lists, k);
-        load_chunks(&conn, &ranked)
+        Ok(out)
     })
     .await
 }
@@ -726,6 +845,35 @@ mod tests {
         assert_eq!(merged[0].0, 2);
         assert_eq!(merged.len(), 3);
         assert!(merged[0].1 >= merged[1].1);
+    }
+
+    #[test]
+    fn via_labels_reflect_sources() {
+        let m = merge_with_via(Some(&[1, 2]), Some(&[2, 3]), 5);
+        let label = |id: i64| m.iter().find(|x| x.0 == id).unwrap().2;
+        assert_eq!(label(1), "keyword");
+        assert_eq!(label(2), "both");
+        assert_eq!(label(3), "vector");
+        assert_eq!(m[0].0, 2);
+    }
+
+    #[test]
+    fn via_without_vectors_is_keyword_only() {
+        let m = merge_with_via(Some(&[4, 5]), None, 1);
+        assert_eq!(m.len(), 1);
+        assert_eq!(m[0].2, "keyword");
+        assert!(merge_with_via(None, None, 3).is_empty());
+    }
+
+    #[test]
+    fn vector_state_reports_missing_index() {
+        let cfg = settings::Settings::default();
+        let st = vector_state_for(Path::new("/nonexistent/espanso-test.sqlite"), &cfg, true).unwrap();
+        assert!(!st.index_exists);
+        assert!(!st.usable());
+        assert_eq!(st.unusable_reason(), Some("the index has not been built"));
+        let st = vector_state_for(Path::new("/nonexistent/x.sqlite"), &cfg, false).unwrap();
+        assert_eq!(st.unusable_reason(), Some("embeddings are not configured"));
     }
 
     #[test]

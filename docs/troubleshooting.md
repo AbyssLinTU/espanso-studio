@@ -73,6 +73,8 @@ This is a known round trip bug, see [known-issues.md](known-issues.md), item 6. 
 - "The proposed macro could not be read": the assistant's JSON block is invalid. Ask it to repeat the block in the required format.
 - Rebuild keeps showing "keyword search only": no embeddings key is saved (for presets that need one) or the embeddings call failed.
 
+- To see which step fails, open Settings, scroll to Diagnostics and press Run self-test. The assistant calls list shows what each recent question retrieved and how it ended. See "Checking that it works" in [assistant.md](assistant.md).
+
 ## Development problems
 
 - Port 5173 in use: the dev server uses a strict port and fails instead of choosing another. Stop the other process.

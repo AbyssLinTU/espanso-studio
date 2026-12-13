@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ChevronDown } from "lucide-react";
+import { DiagnosticsSection } from "./DiagnosticsSection";
 import {
   SettingsService,
   embeddingChanged,
@@ -489,6 +490,8 @@ export const SettingsView = () => {
             </div>
           </div>
         </section>
+
+        <DiagnosticsSection />
       </div>
     </div>
   );

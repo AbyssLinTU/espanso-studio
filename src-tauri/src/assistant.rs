@@ -7,6 +7,7 @@ use tauri::ipc::Channel;
 use tauri::{AppHandle, State};
 use tokio::sync::watch;
 
+use crate::diagnostics::{TraceDraft, TraceStore};
 use crate::prompt;
 use crate::{index, settings};
 
@@ -127,7 +128,7 @@ pub fn extract_delta(data: &str) -> Option<String> {
     }
 }
 
-fn extract_stream_error(data: &str) -> Option<String> {
+pub(crate) fn extract_stream_error(data: &str) -> Option<String> {
     let v: Value = serde_json::from_str(data).ok()?;
     match v.get("error")? {
         Value::Null | Value::Bool(false) => None,
@@ -142,7 +143,7 @@ fn extract_stream_error(data: &str) -> Option<String> {
     }
 }
 
-fn has_finish_reason(data: &str) -> bool {
+pub(crate) fn has_finish_reason(data: &str) -> bool {
     serde_json::from_str::<Value>(data)
         .ok()
         .and_then(|v| {
@@ -155,7 +156,7 @@ fn has_finish_reason(data: &str) -> bool {
         .unwrap_or(false)
 }
 
-fn error_message_from_body(status: u16, body: &str) -> String {
+pub(crate) fn error_message_from_body(status: u16, body: &str) -> String {
     let detail = serde_json::from_str::<Value>(body)
         .ok()
         .and_then(|v| {
@@ -285,6 +286,7 @@ async fn run(
     messages: Vec<ChatMessage>,
     on_event: &Channel<AssistantEvent>,
     key: Option<String>,
+    rec: &mut TraceDraft,
 ) -> Result<(), String> {
     let history = sanitize_history(messages);
     let query = history
@@ -293,8 +295,10 @@ async fn run(
         .find(|m| m.role == "user")
         .map(|m| m.content.clone())
         .ok_or_else(|| "There is no question to answer.".to_string())?;
+    rec.question = query.clone();
 
     let cfg = settings::load_settings(app).agent;
+    rec.model = cfg.model.trim().to_string();
     if key.is_none() && !settings::allows_empty_key(&cfg.preset) {
         return Err("No API key is set for the agent. Add it in Settings.".into());
     }
@@ -306,13 +310,15 @@ async fn run(
     if let Err(e) = index::ensure_index(app).await {
         log::warn!("assistant index build failed: {}", e);
     }
-    let chunks = match index::hybrid_search(app, &query, 5).await {
-        Ok(c) => c,
+    let found = match index::search_with_mode(app, &query, 5, index::SearchMode::Hybrid).await {
+        Ok(o) => o,
         Err(e) => {
             log::warn!("assistant search failed: {}", e);
-            Vec::new()
+            index::SearchOutcome::default()
         }
     };
+    rec.set_hits(&found);
+    let chunks = found.chunks;
     let system = prompt::build_system_prompt(&chunks);
     let body = build_request_body(cfg.model.trim(), &system, &history);
     let url = format!("{}/chat/completions", base);
@@ -336,7 +342,12 @@ async fn run(
         return Err(error_message_from_body(status.as_u16(), &text));
     }
 
-    let mut send = |ev: AssistantEvent| on_event.send(ev).is_ok();
+    let mut send = |ev: AssistantEvent| {
+        if let AssistantEvent::Delta { text } = &ev {
+            rec.on_delta(text);
+        }
+        on_event.send(ev).is_ok()
+    };
     let mut parser = SseParser::new();
     let mut stream = Box::pin(resp.bytes_stream());
     let mut state = StreamState::default();
@@ -378,21 +389,25 @@ async fn run(
 pub async fn assistant_ask(
     app: AppHandle,
     state: State<'_, AssistantState>,
+    traces: State<'_, TraceStore>,
     messages: Vec<ChatMessage>,
     on_event: Channel<AssistantEvent>,
 ) -> Result<(), String> {
     let (id, cancel) = state.begin();
+    let mut rec = TraceDraft::new();
     let key = match settings::api_key_async("agent").await {
         Ok(k) => k,
         Err(message) => {
             state.finish(id);
+            rec.model = settings::load_settings(&app).agent.model.trim().to_string();
+            traces.push(rec.finish("error", Some(message.clone())));
             let _ = on_event.send(AssistantEvent::Error { message });
             return Ok(());
         }
     };
     let secret = key.clone().unwrap_or_default();
     let outcome = {
-        let work = Box::pin(run(&app, messages, &on_event, key));
+        let work = Box::pin(run(&app, messages, &on_event, key, &mut rec));
         let cancelled = Box::pin(wait_cancelled(cancel));
         match futures_util::future::select(work, cancelled).await {
             futures_util::future::Either::Left((result, _)) => Some(result),
@@ -401,13 +416,16 @@ pub async fn assistant_ask(
     };
     state.finish(id);
     match outcome {
-        Some(Ok(())) => {}
+        Some(Ok(())) => {
+            traces.push(rec.finish("ok", None));
+        }
         Some(Err(message)) => {
-            let _ = on_event.send(AssistantEvent::Error {
-                message: settings::redact(message, &secret),
-            });
+            let message = settings::redact(message, &secret);
+            traces.push(rec.finish("error", Some(message.clone())));
+            let _ = on_event.send(AssistantEvent::Error { message });
         }
         None => {
+            traces.push(rec.finish("cancelled", None));
             let _ = on_event.send(AssistantEvent::Error {
                 message: "Cancelled".into(),
             });

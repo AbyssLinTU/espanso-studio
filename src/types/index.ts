@@ -5,3 +5,4 @@ export * from './editor';
 export * from './window';
 export * from './yaml';
 export * from './settings';
+export * from './diagnostics';

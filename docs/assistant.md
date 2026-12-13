@@ -88,6 +88,36 @@ After the reply has finished streaming, the app reads the last valid block and s
 
 If a proposal contains a variable of type shell or script, the card shows the warning "This macro runs a shell command or script on your computer. Review it before saving." The assistant is also instructed to warn about this in its text. Read the command before saving; a saved macro with such a variable runs when it expands.
 
+## Checking that it works
+
+Open Settings and scroll to Diagnostics.
+
+### Run self-test
+
+The button runs these steps in order and never stops at the first failure. Each step shows OK or FAILED, its time and detail lines.
+
+- Agent settings: preset, model, base URL host and whether a key is present. The key itself is never shown.
+- Agent streaming reply: sends a real chat request ("Reply with the single word: pong") and reports the time to the first token, the total time and the reply text. It has a 30 second limit. A healthy result is a reply containing "pong" and a first token within a few seconds.
+- Embeddings settings and Embedding call: embeds a short test text and reports the vector size and time. Without a key, for presets that need one, the step passes with "not configured, keyword search only".
+- Index status: chunk count, embedded count, model, and whether the index no longer matches the current embeddings settings.
+- Search: keywords, Search: vectors and Search: hybrid: each runs the query "how do I create a trigger with a date variable" and lists the top 3 hits as "source > heading (score)". Vectors is skipped when vectors are not usable. If keywords return hits and vectors do not, embeddings are the problem. Hybrid should show the merged order.
+
+### Assistant calls
+
+Press "Show assistant calls" to see the last 50 questions asked in the Assistant view, newest first. Each entry shows time, question, model and status (ok, error or cancelled). Expand it to see first token time, total time, output length, whether vectors were used, the retrieved sources with score and how each was found (keywords, vectors or both), the answer text and any error. Use Refresh after asking a new question and Clear to empty the list. The list lives in memory only and disappears when you close the app. Keys are never recorded; questions and answers are, so clear the list before sharing a screenshot.
+
+### Typical failures
+
+- HTTP 503 or "overloaded": the provider is busy. The settings are fine. Retry later or switch model.
+- Timeout (30 seconds in the self-test, 20 seconds for a connection test, 90 seconds without data in chat): the server is unreachable or too slow. Check the Base URL, your network, or that Ollama is running and the model is loaded.
+- HTTP 404: the Base URL is not the API root (usually it ends in /v1) or the model name does not exist for that provider.
+- HTTP 401 or 403: the key is wrong, expired or lacks access to that model. Save the key again.
+- 429: rate limit or quota is exhausted.
+- Dimension mismatch ("Embedding dimension changed from X to Y"): you changed the embeddings model or URL after the index was built. Press Clear, then Rebuild.
+- Empty index (0 chunks, no hits in all three search steps): press Rebuild in the Index section. If it stays empty, the bundled docs were not found, see [known-issues.md](known-issues.md).
+- Index status reports a mismatch or Search: vectors is skipped while Embedding call passes: the index was built with other embeddings settings. Rebuild.
+- Calls list shows "vectors used: no" although embeddings are configured: the query embedding failed or timed out (6 seconds) and search fell back to keywords. Run the self-test and read the Embedding call step.
+
 ## Privacy
 
 Nothing is sent until you configure a provider and use a feature that needs it. What leaves your computer:
