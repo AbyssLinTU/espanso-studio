@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚡ Espanso Studio Pro `v1.0.3`
+# ⚡ Espanso Studio Pro `v1.1.0`
 
 > **The Ultimate Visual Environment for Espanso.**  
 > Built with **Rust (Tauri)** and **React (Vite 6)** for maximum performance and a premium desktop experience.
@@ -23,6 +23,28 @@
 ---
 
 We've reached a stable milestone! Espanso Studio has migrated from a legacy Python bridge to a **native Rust engine** using Tauri. This ensures high-speed execution, minimal memory footprint, and native security.
+
+## Version 1.1.0: AI Assistant, Linux Installer and Docs
+
+The `v1.1.0` release adds a built-in macro assistant and finishes Linux support.
+
+### AI macro assistant
+- **Settings tab**: separate provider settings for the chat agent and for embeddings. API keys are stored in the OS keychain and never reach the webview, files or logs.
+- **Any OpenAI-compatible provider**: presets for OpenAI, Gemini, Anthropic, Ollama and OpenRouter, plus a custom endpoint. Plain http is allowed only for loopback addresses.
+- **Answers grounded in the docs**: the bundled `docs/*.md` are indexed in a local SQLite database (FTS5 plus sqlite-vec) and searched with hybrid ranking. Without an embeddings key the search falls back to keywords.
+- **Streaming chat**: replies arrive piece by piece over SSE, parsed in Rust, with a Stop button and a short-term memory of the last 12 messages. History is kept in memory only.
+- **Macro proposals**: when the assistant suggests a macro, a card appears with an Apply button that opens it in the editor. Proposals are strictly validated, and macros that run code are flagged.
+- **Diagnostics**: a self-test of the embeddings and agent connections and a local call log of the last 50 requests, kept in memory.
+
+### Linux
+- **Installer**: downloads the X11 AppImage, verifies it and guards against double starts. The Wayland AppImage does not exist for Espanso 2.4.1.
+- **Setup script**: `scripts/setup-linux.sh` installs the system libraries needed to build the app.
+
+### Under the hood
+- Rust data types moved to a dedicated `types/` module, and the assistant is split into `mod`, `sse` and `prompt` files.
+- Large Rust test sets live in sibling `tests.rs` files.
+- New tests for node types, and a fix for cycles in the flow graph.
+- Documentation: 16 files in `docs/` and an `AGENTS.md` guide for contributors.
 
 ## 🐧 Version 1.0.3: Linux & Cross-Platform Expansion
 

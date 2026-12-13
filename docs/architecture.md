@@ -30,7 +30,7 @@ Espanso match directory and the espanso executable
 
 - settings.rs: the `Settings` and `ProviderConfig` structs (camelCase JSON, defaulted fields), `settings.json` in the app config directory, keyring access (service `espanso-studio`, entries `agent` and `embeddings`), `validate_base_url` (https anywhere, http only on loopback), `redact` and `read_limited` (size-capped body reading). An unparsable settings file falls back to defaults, and the next save keeps a `settings.json.bak` copy of it.
 - connection.rs: `test_connection`, a one-shot request to `chat/completions` or `embeddings` with a 20 second timeout and an 8 MiB body cap.
-- chunker.rs: Markdown split by level 2 headings outside code fences, pieces of at most 3200 characters.
+- chunker.rs: Markdown split by level 2 headings outside code fences, pieces of at most 3200 characters. Long sections are cut into bodies of up to 2800 characters, and each piece after the first starts with the tail (up to 400 characters, from a line start) of the previous piece as overlap.
 - embeddings.rs: batched (64 inputs) calls to `/embeddings`, response parsing sorted by index, count check.
 - index.rs: the SQLite index (`assistant-index.sqlite` in the app data directory), build, status, clear and hybrid search.
 - prompt.rs: the system prompt, excerpt wrapping and sanitizing, source deduplication, history trimming to 12 messages.

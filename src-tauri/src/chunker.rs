@@ -1,6 +1,8 @@
 pub use crate::types::chunker::DocChunk;
 
 pub const MAX_CHARS: usize = 3200;
+pub const OVERLAP_CHARS: usize = 400;
+const BODY_CHARS: usize = MAX_CHARS - OVERLAP_CHARS;
 
 fn is_fence(line: &str) -> bool {
     let t = line.trim_start();
@@ -94,10 +96,10 @@ fn split_hard(p: &str) -> Vec<String> {
     let mut cur = String::new();
     for line in p.lines() {
         let mut rest = line;
-        while rest.chars().count() > MAX_CHARS {
+        while rest.chars().count() > BODY_CHARS {
             let idx = rest
                 .char_indices()
-                .nth(MAX_CHARS)
+                .nth(BODY_CHARS)
                 .map(|(i, _)| i)
                 .unwrap_or(rest.len());
             if !cur.is_empty() {
@@ -106,7 +108,7 @@ fn split_hard(p: &str) -> Vec<String> {
             out.push(rest[..idx].to_string());
             rest = &rest[idx..];
         }
-        if cur.chars().count() + rest.chars().count() + 1 > MAX_CHARS && !cur.is_empty() {
+        if cur.chars().count() + rest.chars().count() + 1 > BODY_CHARS && !cur.is_empty() {
             out.push(std::mem::take(&mut cur));
         }
         cur.push_str(rest);
@@ -129,13 +131,13 @@ pub fn split_text(text: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut cur = String::new();
     for p in paragraphs(text) {
-        let parts = if p.chars().count() > MAX_CHARS {
+        let parts = if p.chars().count() > BODY_CHARS {
             split_hard(&p)
         } else {
             vec![p]
         };
         for part in parts {
-            if !cur.is_empty() && cur.chars().count() + part.chars().count() + 1 > MAX_CHARS {
+            if !cur.is_empty() && cur.chars().count() + part.chars().count() + 1 > BODY_CHARS {
                 out.push(cur.trim().to_string());
                 cur.clear();
             }
@@ -147,6 +149,40 @@ pub fn split_text(text: &str) -> Vec<String> {
     }
     if !cur.trim().is_empty() {
         out.push(cur.trim().to_string());
+    }
+    with_overlap(out)
+}
+
+fn overlap_tail(piece: &str) -> &str {
+    let total = piece.chars().count();
+    if total <= OVERLAP_CHARS {
+        return piece;
+    }
+    let start = piece
+        .char_indices()
+        .nth(total - OVERLAP_CHARS)
+        .map(|(i, _)| i)
+        .unwrap_or(0);
+    let tail = &piece[start..];
+    match tail.find('\n') {
+        Some(i) if i + 1 < tail.len() => &tail[i + 1..],
+        _ => tail,
+    }
+}
+
+fn with_overlap(pieces: Vec<String>) -> Vec<String> {
+    let mut out = Vec::with_capacity(pieces.len());
+    for (i, piece) in pieces.iter().enumerate() {
+        if i == 0 {
+            out.push(piece.clone());
+        } else {
+            let tail = overlap_tail(&pieces[i - 1]).trim();
+            if tail.is_empty() {
+                out.push(piece.clone());
+            } else {
+                out.push(format!("{}\n{}", tail, piece));
+            }
+        }
     }
     out
 }
@@ -193,6 +229,31 @@ mod tests {
         let c = chunk_markdown(&md);
         assert!(c.len() >= 3);
         assert!(c.iter().all(|x| x.text.chars().count() <= MAX_CHARS + 1));
+    }
+
+    #[test]
+    fn consecutive_pieces_share_overlap() {
+        let lines: Vec<String> = (0..400).map(|i| format!("line number {i:04} with some text")).collect();
+        let pieces = split_text(&lines.join("\n\n"));
+        assert!(pieces.len() > 1);
+        for pair in pieces.windows(2) {
+            let last = pair[0].lines().last().unwrap();
+            assert!(pair[1].contains(last));
+        }
+        assert!(pieces.iter().all(|p| p.chars().count() <= MAX_CHARS));
+    }
+
+    #[test]
+    fn overlap_tail_is_bounded_and_starts_at_a_line() {
+        let piece = format!("{}\n{}", "a".repeat(600), "b".repeat(300));
+        let tail = overlap_tail(&piece);
+        assert!(tail.chars().count() <= OVERLAP_CHARS);
+        assert!(tail.starts_with('b'));
+    }
+
+    #[test]
+    fn short_text_has_no_overlap() {
+        assert_eq!(split_text("one\n\ntwo"), vec!["one\n\ntwo".to_string()]);
     }
 
     #[test]
