@@ -34,7 +34,9 @@ Espanso match directory and the espanso executable
 - embeddings.rs: batched (64 inputs) calls to `/embeddings`, response parsing sorted by index, count check.
 - index.rs: the SQLite index (`assistant-index.sqlite` in the app data directory), build, status, clear and hybrid search.
 - prompt.rs: the system prompt, excerpt wrapping and sanitizing, source deduplication, history trimming to 12 messages.
-- assistant.rs: the streaming chat command, SSE parsing and cancellation.
+- assistant/mod.rs: the streaming chat command, request building and cancellation.
+- assistant/types.rs: shared types (ChatMessage, AssistantEvent, StreamState).
+- assistant/sse.rs: the SSE parser and the helpers that read deltas, errors and finish markers.
 
 Plugins registered in `run()`: shell, fs, and log (log only when `debug_assertions` is on, at level Info). The frontend does not import the shell or fs plugin packages; all I/O goes through custom commands.
 
